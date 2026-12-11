@@ -5,23 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Jan Kazimierczak — Engineering Science Portfolio</title>
   <meta name="description" content="Engineering Science portfolio by Jan Kazimierczak, featuring documented work in structural analysis, mechanism design, prototyping, and engineering design.">
-  <meta name="theme-color" content="#f8f7f4">
+  <meta name="theme-color" content="#090912">
   <link rel="canonical" href="https://jankazimierczak.github.io/Website/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jankazimierczak.github.io/Website/">
   <meta property="og:title" content="Jan Kazimierczak — Engineering Science Portfolio">
-  <meta property="og:description" content="Coursework and personal engineering projects, carried from engineering decisions through inspectable evidence.">
+  <meta property="og:description" content="My engineering projects at the University of Toronto and beyond, from wind tunnel experiments to structural design.">
   <meta property="og:image" content="https://jankazimierczak.github.io/Website/assets/social-preview.png">
   <meta property="og:image:alt" content="Jan Kazimierczak Engineering Science portfolio">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="assets/favicon-32.png?v=20260821" sizes="32x32" type="image/png">
-  <link rel="icon" href="jk-favicon.svg?v=20260821" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20260821">
+  <link rel="icon" href="assets/favicon-32.png?v=20261211" sizes="32x32" type="image/png">
+  <link rel="icon" href="jk-favicon.svg?v=20261211" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261211">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=20261001c">
+  <link rel="preload" href="assets/orbit/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css?v=20261211">
+  <link rel="stylesheet" href="assets/orbit/home.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -77,22 +76,28 @@
       <div class="container">
         <nav class="site-nav" aria-label="Primary">
           <a class="brand" href="index.html" aria-label="Jan Kazimierczak, home">
-            <span class="brand-mark" aria-hidden="true">JK</span>
-            <span class="brand-copy">
-              <span class="brand-name">Jan Kazimierczak</span>
-              <span class="brand-role">Engineering Science</span>
-            </span>
+            <svg class="monogram" viewBox="0 0 64 38" aria-hidden="true" fill="currentColor">
+              <path d="M19 2h11l-8 23c-2.4 7.2-6.6 10.6-15.1 10.6H0l3.2-9h4.6c2.3 0 3.8-1 4.7-3.5zM35 2h10L33.5 35.6h-10zM39 20l8.2-6 9.9 21.6H45.6z"/>
+              <path fill="url(#wing)" d="M42.5 15.2 53.4 2H64L37 27z"/>
+              <defs><linearGradient id="wing" x2="1" y2="1"><stop stop-color="#ffdaab"/><stop offset="1" stop-color="#ffac89"/></linearGradient></defs>
+            </svg>
           </a>
           <ul class="nav-links">
+            <li><a class="active" aria-current="page" href="index.html">Home</a></li>
             <li><a href="projects.html">Projects</a></li>
             <li><a href="about.html">About</a></li>
             <li><a class="nav-contact" href="contact.html">Contact</a></li>
           </ul>
           <div class="nav-actions">
+            <button class="sound" data-sound aria-pressed="false" type="button" hidden>
+              <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span data-sound-label>Sound off</span>
+            </button>
             <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" data-nav-toggle><span></span><span></span><span></span></button>
           </div>
         </nav>
         <nav class="mobile-nav" id="mobile-menu" aria-label="Mobile" data-mobile-nav>
+          <a class="active" aria-current="page" href="index.html">Home</a>
           <a href="projects.html">Projects</a>
           <a href="about.html">About</a>
           <a class="nav-contact" href="contact.html">Contact</a>
@@ -101,45 +106,122 @@
     </header>
 
     <main id="main-content">
-      <div class="container">
-        <section class="portfolio-hero">
-          <div class="hero-copy" data-reveal-group>
-            <div class="eyebrow">Engineering Science · University of Toronto</div>
-            <h1 class="hero-title">Engineering Science.<br><span>Aerospace focus.</span></h1>
-            <p class="hero-lede">I’m Jan Kazimierczak, a second-year Engineering Science student at the University of Toronto. My focus is aerospace engineering, connecting analysis, design, and hands-on testing.</p>
-            <div class="cta-row">
-              <a class="button" href="#selected-work">View selected work <span aria-hidden="true">↓</span></a>
-              <a class="button-secondary" href="assets/jan-kazimierczak-cv.pdf" target="_blank" rel="noopener noreferrer">View CV (PDF) <span class="sr-only">(opens in a new tab)</span></a>
-              <a class="button-secondary" href="https://www.linkedin.com/in/jankazimierczak" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></a>
-            </div>
-            <dl class="hero-facts" aria-label="Education, focus, and team involvement">
-              <div><dt>Education</dt><dd>BASc · Class of 2029 + PEY</dd></div>
-              <div><dt>Focus</dt><dd>Aerospace engineering</dd></div>
-              <div class="hero-team-fact"><dt>UTAT</dt><dd>Hybrid Propulsion engineer</dd></div>
-            </dl>
+      <section class="launch" aria-labelledby="intro-title">
+        <div class="sky" aria-hidden="true"></div>
+        <div class="intro">
+          <h1 id="intro-title">Jan <span>Kazimierczak<span class="full-stop">.</span></span></h1>
+          <p>Engineering Science student at U of T, focused on aerospace.</p>
+          <div class="intro-links">
+            <a class="button" href="#selected-work">Explore projects
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>
+            </a>
+            <a class="button-secondary" href="assets/jan-kazimierczak-cv.pdf" target="_blank" rel="noopener noreferrer">View CV <span class="sr-only">(PDF, opens in a new tab)</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13" /></svg>
+            </a>
           </div>
-
-          <aside class="hero-visual" aria-label="Profile and project evidence">
-            <figure class="portrait portrait-editorial">
-              <picture><source srcset="assets/jan-kazimierczak.webp" type="image/webp"><img src="assets/jan-kazimierczak.jpg" width="1774" height="1262" alt="Jan Kazimierczak beside a river at sunset" fetchpriority="high" decoding="async"></picture>
-              <figcaption>
-                <strong>Jan Kazimierczak</strong>
-                <span>Engineering Science · University of Toronto</span>
-              </figcaption>
-            </figure>
-          </aside>
+        </div>
+        <div class="moon-control" hidden tabindex="0" role="group" aria-label="Interactive Moon. Drag or use arrow keys to rotate.">
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8-4 4 4 4m14-8 4 4-4 4M1 12h22" /></svg>
+            Drag to rotate
+          </span>
+        </div>
+        <div class="sky-footer">
+          <div class="location">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11"/><ellipse cx="14" cy="14" rx="5.4" ry="11"/><path d="M3 14h22M5 8q9 3 18 0M5 20q9-3 18 0"/></svg>
+            <div>Toronto, Canada<time data-local-time></time></div>
+          </div>
+          <div class="scene-controls">
+            <button type="button" data-scene hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="planet-icon"><circle cx="12" cy="12" r="8"/><path d="M4.3 12c-6.5 7.8-1.1 8.2 9 2.2S25 .4 17 4.8"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="wave-icon"><path d="M1 7q5-4 11 0t11 0M1 12q5-4 11 0t11 0M1 17q5-4 11 0t11 0"/></svg>
+              <span>Enter orbit</span>
+            </button>
+            <button type="button" data-pause aria-label="Pause animation" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M8.5 6v12m7-12v12"/><path class="play-icon" d="M8 5.5v13L18 12Z"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+      <div class="container">
+        <section id="selected-work" class="selected-work" aria-labelledby="selected-work-title">
+          <div class="chapter-heading" data-reveal>
+            <h2 id="selected-work-title">Selected work<span>.</span></h2>
+            <a class="text-link" href="projects.html">All projects <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="featured-project-grid">
+            <article class="featured-project" data-reveal>
+              <a class="featured-project-media" href="orbital-booster-aerodynamics.html" aria-label="Read Orbital booster aerodynamics case study">
+                <picture><source srcset="assets/orbital-booster/wind-tunnel-team.webp" type="image/webp"><img src="assets/orbital-booster/wind-tunnel-team.jpg" width="495" height="370" alt="Jan and a teammate with their custom wind tunnel" loading="lazy" decoding="async"></picture>
+              </a>
+              <div class="featured-project-copy">
+                <div class="project-kicker">Personal · Experimental study</div>
+                <h3><a href="orbital-booster-aerodynamics.html">Orbital booster aerodynamics<span aria-hidden="true">↗</span></a></h3>
+                <p>We built a wind tunnel to compare 18 grid-fin designs.</p>
+                <span class="featured-project-tools">Arduino · Python · R</span>
+              </div>
+            </article>
+            <article class="featured-project" data-reveal>
+              <a class="featured-project-media featured-project-contain" href="praxis-II.html" aria-label="Read Automated screw sorter case study">
+                <picture><source srcset="assets/screw-sorter-overview.webp" type="image/webp"><img src="assets/screw-sorter-overview.png" width="1200" height="973" alt="CAD model of the automated screw sorting device" loading="lazy" decoding="async"></picture>
+              </a>
+              <div class="featured-project-copy">
+                <div class="project-kicker">Coursework · Mechanisms &amp; vision</div>
+                <h3><a href="praxis-II.html">Automated screw sorter<span aria-hidden="true">↗</span></a></h3>
+                <p>A sorting-device concept combining mechanical design and Raspberry Pi vision.</p>
+                <span class="featured-project-tools">CAD · Machine vision · Prototyping</span>
+              </div>
+            </article>
+            <article class="featured-project" data-reveal>
+              <a class="featured-project-media" href="CIV102Bridge.html" aria-label="Read Bridge design &amp; analysis case study">
+                <picture><source srcset="assets/bridge-overview.webp" type="image/webp"><img src="assets/bridge-overview.jpg" width="1600" height="1200" alt="Completed matboard bridge viewed from above" loading="lazy" decoding="async"></picture>
+              </a>
+              <div class="featured-project-copy">
+                <div class="project-kicker">Coursework · Structural design</div>
+                <h3><a href="CIV102Bridge.html">Bridge design &amp; analysis<span aria-hidden="true">↗</span></a></h3>
+                <p>Python-aided analysis, fabrication, and load testing of a matboard bridge.</p>
+                <span class="featured-project-tools">Python · Structural analysis · Fabrication</span>
+              </div>
+            </article>
+            <article class="featured-project" data-reveal>
+              <a class="featured-project-media featured-project-contain" href="praxis-I.html" aria-label="Read BikePack Buddy case study">
+                <picture><source srcset="assets/bikepack-overview.webp" type="image/webp"><img src="assets/bikepack-overview.jpg" width="1400" height="1050" alt="Illustration of the BikePack Buddy folding front basket concept" loading="lazy" decoding="async"></picture>
+              </a>
+              <div class="featured-project-copy">
+                <div class="project-kicker">Coursework · Human-centred design</div>
+                <h3><a href="praxis-I.html">BikePack Buddy<span aria-hidden="true">↗</span></a></h3>
+                <p>A folding bicycle-basket concept developed through research and proxy testing.</p>
+                <span class="featured-project-tools">Stakeholder research · Design · Testing</span>
+              </div>
+            </article>
+          </div>
         </section>
 
-        <section id="utat-hybrid-propulsion" class="team-section" aria-labelledby="utat-title">
+        <section class="profile" aria-labelledby="profile-title">
+          <figure data-reveal="clip">
+            <picture><source srcset="assets/jan-kazimierczak.webp" type="image/webp"><img src="assets/jan-kazimierczak.jpg" width="1774" height="1262" alt="Jan Kazimierczak beside a river at sunset" loading="lazy" decoding="async"></picture>
+          </figure>
+          <div data-reveal-group>
+            <div class="eyebrow">About me</div>
+            <h2 id="profile-title">Hi, I’m Jan<span>.</span></h2>
+            <p>I’m a second-year Engineering Science student at the University of Toronto, focused on aerospace. I work on hybrid propulsion with UTAT Rocketry.</p>
+            <p>Watching two Falcon Heavy boosters land side by side got me interested in engineering. Later, two teammates and I built a wind tunnel to study how grid fins affect a booster model.</p>
+            <div class="profile-links">
+              <a class="text-link" href="about.html">More about me <span aria-hidden="true">→</span></a>
+              <a class="text-link" href="https://www.linkedin.com/in/jankazimierczak" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </section>
+
+        <section id="utat-hybrid-propulsion" class="team-section" data-reveal aria-labelledby="utat-title">
           <div class="team-section-copy">
             <div class="eyebrow">Student design team</div>
-            <h2 id="utat-title">UTAT Hybrid Propulsion</h2>
+            <h2 id="utat-title">UTAT Hybrid Propulsion<span>.</span></h2>
             <p class="team-role">Team member · Hybrid engine · Jan 2026–present</p>
-            <p>I’m a member of UTAT Rocketry’s Hybrid Propulsion team.</p>
             <p>Alongside the test lead, I assembled the hybrid engine cold-flow test setup, connected its instrumentation, and helped improvise a fix for a test-stand issue during cold-flow testing.</p>
             <p>I authored a report comparing four paraffin/N2O hybrid fuel compositions using NASA CEA and literature. It recommended keeping the current fuel as a reference, prioritizing carbon-black evaluation and deferring aluminium additives.</p>
             <p>I’m running ANSYS Fluent CFD analysis of hybrid engine nozzle designs, and I’m tasked with machining the hybrid-engine injector.</p>
-            <p class="team-current-focus">Earlier: background research on regenerative cooling for the team’s liquid rocket engine.</p>
+            <p class="team-current-focus">I previously researched regenerative cooling for the team’s liquid rocket engine.</p>
           </div>
           <div class="team-interests">
             <h3>Areas of interest</h3>
@@ -151,69 +233,10 @@
           </div>
         </section>
 
-        <section id="selected-work" class="selected-work" aria-labelledby="selected-work-title">
-          <div class="section-heading section-heading-split">
-            <div><div class="eyebrow">Selected work</div><h2 id="selected-work-title">Projects in practice.</h2></div>
-            <p>A selection of coursework and personal projects. Explore the design decisions, testing, and results behind each one.</p>
-          </div>
-          <div class="featured-project-grid">
-            <article class="featured-project">
-              <a class="featured-project-media" href="CIV102Bridge.html" aria-label="Read Bridge design &amp; analysis case study">
-                <picture><source srcset="assets/bridge-overview.webp" type="image/webp"><img src="assets/bridge-overview.jpg" width="1600" height="1200" alt="Completed matboard bridge viewed from above" loading="lazy" decoding="async"></picture>
-              </a>
-              <div class="featured-project-copy">
-                <div class="project-kicker">Coursework · Structural design</div>
-                <h3><a href="CIV102Bridge.html">Bridge design &amp; analysis<span aria-hidden="true">↗</span></a></h3>
-                <p>Python-aided analysis, fabrication, and load testing of a matboard bridge.</p>
-                <span class="featured-project-tools">Python · Structural analysis · Fabrication</span>
-              </div>
-            </article>
-            <article class="featured-project">
-              <a class="featured-project-media featured-project-contain" href="praxis-II.html" aria-label="Read Automated screw sorter case study">
-                <picture><source srcset="assets/screw-sorter-overview.webp" type="image/webp"><img src="assets/screw-sorter-overview.png" width="1200" height="973" alt="CAD model of the automated screw sorting device" loading="lazy" decoding="async"></picture>
-              </a>
-              <div class="featured-project-copy">
-                <div class="project-kicker">Coursework · Mechanisms &amp; vision</div>
-                <h3><a href="praxis-II.html">Automated screw sorter<span aria-hidden="true">↗</span></a></h3>
-                <p>A sorting-device concept combining mechanical design and Raspberry Pi vision.</p>
-                <span class="featured-project-tools">CAD · Machine vision · Prototyping</span>
-              </div>
-            </article>
-            <article class="featured-project">
-              <a class="featured-project-media" href="orbital-booster-aerodynamics.html" aria-label="Read Orbital-booster aerodynamics case study">
-                <picture><source srcset="assets/orbital-booster/wind-tunnel-team.webp" type="image/webp"><img src="assets/orbital-booster/wind-tunnel-team.jpg" width="495" height="370" alt="Jan and a teammate with their custom wind tunnel" loading="lazy" decoding="async"></picture>
-              </a>
-              <div class="featured-project-copy">
-                <div class="project-kicker">Personal · Experimental study</div>
-                <h3><a href="orbital-booster-aerodynamics.html">Orbital-booster aerodynamics<span aria-hidden="true">↗</span></a></h3>
-                <p>A custom wind tunnel and 18 grid-fin variants, compared through measured data.</p>
-                <span class="featured-project-tools">Arduino · Python · R</span>
-              </div>
-            </article>
-            <article class="featured-project">
-              <a class="featured-project-media" href="praxis-I.html" aria-label="Read BikePack Buddy case study">
-                <picture><source srcset="assets/bikepack-overview.webp" type="image/webp"><img src="assets/bikepack-overview.jpg" width="1400" height="1050" alt="BikePack Buddy folding front basket prototype" loading="lazy" decoding="async"></picture>
-              </a>
-              <div class="featured-project-copy">
-                <div class="project-kicker">Coursework · Human-centred design</div>
-                <h3><a href="praxis-I.html">BikePack Buddy<span aria-hidden="true">↗</span></a></h3>
-                <p>A folding bicycle-basket concept developed through research and proxy testing.</p>
-                <span class="featured-project-tools">Stakeholder research · Design · Testing</span>
-              </div>
-            </article>
-          </div>
-          <div class="selected-work-action"><a class="text-link" href="projects.html">View all projects <span aria-hidden="true">→</span></a></div>
-        </section>
-
         <section id="experience" class="experience-section">
-          <div class="experience-intro" data-reveal-group>
-            <div>
-              <div class="eyebrow">Background</div>
-              <h2>An engineering foundation.</h2>
-            </div>
-            <p>My work brings together technical coursework, collaborative projects, and independent experiments.</p>
+          <div class="chapter-heading" data-reveal>
+            <h2>Background<span>.</span></h2>
           </div>
-
           <div class="experience-timeline" data-reveal-group>
             <article class="experience-item">
               <span class="experience-period">Education</span>
@@ -255,23 +278,21 @@
           </div>
 
           <div class="experience-links" data-reveal="rise">
-            <a class="text-link" href="about.html">More about my background <span aria-hidden="true">→</span></a>
             <a class="text-link" href="design.html">Read my design philosophy <span aria-hidden="true">→</span></a>
           </div>
         </section>
 
-        <section class="contact-band" data-reveal="rise">
-          <div>
-            <div class="eyebrow">Contact</div>
-            <h2>Let’s talk engineering.</h2>
-            <p>For project discussions, research, and student opportunities, get in touch.</p>
-          </div>
-          <div class="contact-band-actions">
-            <a class="button" href="mailto:jan.kazimierczak.alicante@gmail.com">Email Jan</a>
-            <a class="button-secondary" href="https://github.com/JanKazimierczak" target="_blank" rel="noopener noreferrer">GitHub <span class="sr-only">(opens in a new tab)</span></a>
-          </div>
-        </section>
       </div>
+      <section class="outro" aria-labelledby="outro-title">
+        <div data-reveal-group>
+          <h2 id="outro-title">Let’s talk<span>.</span></h2>
+          <p>For research, student opportunities, or a conversation about engineering.</p>
+          <div class="intro-links">
+            <a href="contact.html" class="button">Get in touch <span aria-hidden="true">↗</span></a>
+            <a href="mailto:jan.kazimierczak.alicante@gmail.com" class="button-secondary">Email me</a>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="site-footer">
@@ -282,16 +303,19 @@
         </div>
         <nav aria-label="Footer">
           <a href="projects.html">Projects</a>
+          <a href="https://github.com/JanKazimierczak" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           <a href="class-projects.html">Coursework</a>
           <a href="individual-projects.html">Personal</a>
           <a href="design.html">Design philosophy</a>
           <a href="about.html">About</a>
           <a href="contact.html">Contact</a>
         </nav>
-        <p class="footer-meta">© <span data-year></span> Jan Kazimierczak</p>
+        <p class="footer-meta">© <span data-year></span> Jan Kazimierczak · <a href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noopener noreferrer">Lunar maps by NASA’s Scientific Visualization Studio</a></p>
       </div>
     </footer>
   </div>
   <script src="site.js?v=20261001"></script>
+  <script type="module" src="assets/orbit/launch.js"></script>
+  <script type="module" src="assets/orbit/sound.js"></script>
 </body>
 </html>

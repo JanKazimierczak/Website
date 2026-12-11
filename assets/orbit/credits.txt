@@ -1,0 +1,17 @@
+Lunar albedo, terrain and the rendered Moon
+
+NASA’s Scientific Visualization Studio, CGI Moon Kit
+https://svs.gsfc.nasa.gov/4720/
+The WebGL textures use the LROC colour map and LOLA elevation data.
+The albedo is monochrome. The relief texture uses 60 m per level.
+Lighting, the orbit and the satellite are artistic interpretations.
+
+Three.js r180
+https://threejs.org/
+The original ES modules are hosted locally. See three-LICENSE.txt.
+
+Inter and IBM Plex Mono
+https://rsms.me/inter/
+https://www.ibm.com/plex/
+Latin WOFF2 files distributed by Fontsource.
+See inter-LICENSE.txt and plex-LICENSE.txt.

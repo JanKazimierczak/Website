@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="JK">
-  <rect width="64" height="64" rx="14" fill="#1b2a38"/>
-  <g fill="none" stroke="#f2ece0" stroke-linecap="round">
-    <ellipse cx="32" cy="32" rx="27" ry="13.5" stroke-width="2.1" transform="rotate(-26 32 32)" stroke-dasharray="52 22" stroke-dashoffset="14"/>
-    <circle cx="46.5" cy="17.5" r="2.6" fill="#f2ece0" stroke="none"/>
-  </g>
-  <text x="32" y="42.5" text-anchor="middle" font-family="Space Grotesk, IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.5" fill="#f2ece0">JK</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -19 76 76" aria-hidden="true" fill="#fff"><rect x="-6" y="-19" width="76" height="76" rx="16" fill="#090912"/>
+              <path d="M19 2h11l-8 23c-2.4 7.2-6.6 10.6-15.1 10.6H0l3.2-9h4.6c2.3 0 3.8-1 4.7-3.5zM35 2h10L33.5 35.6h-10zM39 20l8.2-6 9.9 21.6H45.6z"/>
+              <path fill="url(#wing)" d="M42.5 15.2 53.4 2H64L37 27z"/>
+              <defs><linearGradient id="wing" x2="1" y2="1"><stop stop-color="#ffdaab"/><stop offset="1" stop-color="#ffac89"/></linearGradient></defs>
+            </svg>
