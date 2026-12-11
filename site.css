@@ -1,4 +1,4 @@
-/* Shared typography and surfaces for the orbital portfolio. */
+/* Shared typography and surfaces for the engineering portfolio. */
 @font-face {
   font-family: Inter;
   font-weight: 100 900;
@@ -19,53 +19,53 @@
   --font-mono: "IBM Plex Mono", monospace;
   --gutter: clamp(1.25rem, 4.5vw, 6.5rem);
   --nav-height: clamp(84px, 11vh, 124px);
-  --bg: #090912;
-  --bg-alt: #12121f;
-  --bg-grad-1: #141222;
-  --bg-grad-2: #13111f;
-  --bg-grad-3: #0e0d18;
-  --surface: #171722;
-  --surface-strong: #11111d;
+  --bg: #08090b;
+  --bg-alt: #121518;
+  --bg-grad-1: #191f24;
+  --bg-grad-2: #161513;
+  --bg-grad-3: #0c0e10;
+  --surface: #181b1e;
+  --surface-strong: #101215;
   --surface-veil: rgb(255 255 255 / 6%);
   --surface-veil-soft: rgb(255 255 255 / 3%);
   --surface-veil-strong: rgb(255 255 255 / 12%);
-  --surface-sunken: #0b0b13;
-  --surface-raised: #21212e;
-  --media-bg: #22222d;
-  --media-bg-alt: #151521;
+  --surface-sunken: #090a0c;
+  --surface-raised: #22272c;
+  --media-bg: #20262b;
+  --media-bg-alt: #14171a;
   --header-bg: transparent;
-  --header-bg-scrolled: rgb(9 9 18 / 80%);
-  --panel-bg: #151521;
+  --header-bg-scrolled: rgb(8 9 11 / 83%);
+  --panel-bg: var(--media-bg-alt);
 
-  --line: rgb(222 215 255 / 15%);
-  --line-strong: rgb(228 222 255 / 28%);
-  --line-faint: rgb(236 230 255 / 8%);
+  --line: rgb(216 228 239 / 16%);
+  --line-strong: rgb(216 228 239 / 30%);
+  --line-faint: rgb(216 228 239 / 8%);
   --grid-line: rgb(255 255 255 / 3%);
   --grid-mask-opacity: 0.46;
   --shadow: 0 16px 50px rgb(0 0 0 / 16%);
   --shadow-strong: 0 24px 80px rgb(0 0 0 / 36%);
-  --glow-warm: rgb(255 162 104 / 18%);
-  --glow-cool: rgb(156 126 255 / 18%);
-  --text: #f9f8fe;
+  --glow-warm: rgb(255 150 53 / 18%);
+  --glow-cool: rgb(123 161 190 / 18%);
+  --text: #faf9f6;
   --text-strong: #fff;
-  --text-soft: #cbc9d6;
-  --text-muted: #aaa7ba;
-  --ink: #ffd1ad;
-  --ink-text: #241810;
+  --text-soft: #cdd2d7;
+  --text-muted: #a7afb7;
+  --ink: #ffcf91;
+  --ink-text: #201306;
   --ink-line: var(--ink);
-  --accent: #ffbf97;
-  --accent-strong: #ffdfc5;
-  --accent-soft: rgb(255 191 151 / 10%);
+  --accent: #ffad52;
+  --accent-strong: #ffdeb0;
+  --accent-soft: rgb(255 173 82 / 10%);
   --on-accent: var(--ink-text);
-  --focus-ring: #ffc59e;
+  --focus-ring: #ffc676;
   --warm: var(--accent);
-  --cobalt: #c7baff;
-  --violet: #b7a5ee;
+  --cobalt: #b6d1e6;
+  --violet: #a5b5c4;
   --success: #93efc5;
   --danger: #ff9f94;
 
-  --invert-bg: #141321;
-  --invert-bg-deep: #090912;
+  --invert-bg: #131619;
+  --invert-bg-deep: var(--bg);
   --invert-text: var(--text);
   --invert-text-soft: var(--text-soft);
   --invert-accent: var(--accent);
@@ -5017,12 +5017,12 @@ picture > source { display: none; }
   transition: background .25s, transform .35s var(--ease), box-shadow .35s, color .25s;
 }
 .button {
-  background: linear-gradient(110deg,#ffdfc3,var(--accent));
+  background: linear-gradient(110deg, var(--ink), var(--accent));
   color: var(--on-accent);
   border-color: transparent;
-  box-shadow: inset 0 1px 0 #ffffff5c, 0 4px 20px #ffbc900d;
+  box-shadow: inset 0 1px 0 #ffffff5c, 0 4px 20px var(--accent-soft);
 }
-.button:hover { color: var(--ink-text); background: var(--accent-strong); box-shadow: 0 6px 30px #ffb47b33; }
+.button:hover { color: var(--ink-text); background: var(--accent-strong); box-shadow: 0 6px 30px var(--glow-warm); }
 .button-secondary { color: var(--text); background: var(--surface-veil); }
 .button-secondary:hover { color: var(--text); background: var(--surface-veil-strong); border-color: #ffffff6b; }
 .button:hover, .button-secondary:hover { transform: translateY(-3px); }

@@ -39,21 +39,13 @@ const requiredFiles = [
   "site.css",
   "site.js",
   "assets/orbit/launch.js",
-  "assets/orbit/waves.js",
-  "assets/orbit/lunar.js",
-  "assets/orbit/moon.js",
-  "assets/orbit/probe.js",
   "assets/orbit/sound.js",
-  "assets/orbit/three.module.min.js",
-  "assets/orbit/three.core.min.js",
   "assets/orbit/home.css",
   "assets/orbit/interiors.css",
   "assets/orbit/inter.woff2",
   "assets/orbit/plex.woff2",
-  "assets/orbit/moon-albedo.webp",
-  "assets/orbit/moon-relief.webp",
-  "assets/orbit/moon-poster.webp",
-  "assets/orbit/waves.webp",
+  "assets/engine/ignition.mp4",
+  "assets/engine/poster.webp",
   "stocks.css",
   "stocks.js",
   "stocks-extra.js",
@@ -246,7 +238,7 @@ for (const file of htmlFiles) {
     record(/\salt="[^"]*"/i.test(attributes), `${label}: image missing alt attribute`);
   }
 
-  const localReferences = [...html.matchAll(/(?:href|src|data-zoom-image)="([^"]+)"/gi)]
+  const localReferences = [...html.matchAll(/(?:href|src|poster|data-zoom-image)="([^"]+)"/gi)]
     .map((match) => match[1])
     .filter((reference) => {
       return reference &&

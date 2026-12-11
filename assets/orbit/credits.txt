@@ -1,14 +1,7 @@
-Lunar albedo, terrain and the rendered Moon
+Engine ignition
 
-NASA’s Scientific Visualization Studio, CGI Moon Kit
-https://svs.gsfc.nasa.gov/4720/
-The WebGL textures use the LROC colour map and LOLA elevation data.
-The albedo is monochrome. The relief texture uses 60 m per level.
-Lighting, the orbit and the satellite are artistic interpretations.
-
-Three.js r180
-https://threejs.org/
-The original ES modules are hosted locally. See three-LICENSE.txt.
+The homepage features an original 3D animation of engine ignition.
+The optional stereo soundtrack is synthesized in the browser using Web Audio.
 
 Inter and IBM Plex Mono
 https://rsms.me/inter/

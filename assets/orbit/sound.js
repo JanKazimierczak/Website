@@ -1,91 +1,119 @@
-// The context, synthesis graph and scheduler exist only after a listener opts in.
+// Synthesize one stereo take only after opt-in. The video supplies all cue times.
+const video = document.querySelector("[data-engine]");
 const toggle = document.querySelector("[data-sound]");
 const AudioEngine = window.AudioContext || window.webkitAudioContext;
 
-if (toggle && AudioEngine) {
-  toggle.hidden = false;
+function rise(t, width) {
+  const x = Math.min(1, Math.max(0, t / width));
+  return x * x * (3 - 2 * x);
+}
+
+function designSound(context) {
+  const rate = 24000;
+  const { duration, dataset } = video;
+  const ignition = Number(dataset.ignition ?? duration * 0.3);
+  const surge = Number(dataset.surge ?? duration * 0.55);
+  const buffer = context.createBuffer(2, Math.round(duration * rate), rate);
+  const left = buffer.getChannelData(0);
+  const right = buffer.getChannelData(1);
+  const echoL = Math.round(rate * 0.109);
+  const echoR = Math.round(rate * 0.173);
+  let sub = 0, low = 0, mid = 0, high = 0, airL = 0, airR = 0;
+  let flutter = 0, crackle = 0, phase = 0;
+
+  for (let i = 0; i < left.length; i++) {
+    const time = i / rate;
+    const age = time - ignition;
+    const opening = rise(age + 1.15, 1.08);
+    const lit = rise(age, 0.046);
+    const power = rise(age, Math.max(0.06, surge - ignition));
+    const hit = Math.max(0, age);
+    const boom = lit * Math.exp(-5.5 * hit);
+    const thrust = lit * (0.3 + 0.7 * power);
+    const fade = rise(time, 0.06) * rise(duration - time, 0.42);
+
+    // Split a shared, turbulent pressure signal into bass, growl and broadband roar.
+    const white = Math.random() * 2 - 1;
+    sub += 0.007 * (white - sub);
+    low += 0.024 * (white - low);
+    mid += 0.078 * (white - mid);
+    high += 0.25 * (white - high);
+    flutter += 0.002 * (white - flutter);
+    crackle *= 0.981;
+    if (Math.random() < 0.004) crackle += Math.random() ** 3;
+    const rumble = 1.05 * (low - sub) + 0.39 * (mid - low);
+    const exhaust = (high - mid) * (0.12 + 0.19 * crackle);
+    const pressure = (rumble + exhaust) * (1 + 5 * flutter);
+    const roar = pressure * (0.065 + 0.05 * opening + 0.85 * thrust + 0.94 * boom);
+
+    // A rising whine gives way to a short descending ignition thump.
+    phase += 2 * Math.PI * (128 + 203 * opening + 190 * power) / rate;
+    const whine = Math.sin(phase) * opening * (1 - power) * 0.005;
+    const thump = boom * 0.13 * Math.sin(2 * Math.PI * (48 * hit + 5 * (1 - Math.exp(-12 * hit))));
+    const body = 0.28 * Math.tanh((roar + thump + whine) * 3.4);
+
+    // Independent high-frequency steam, with asymmetric reflections for width.
+    const hiss = 0.006 + 0.032 * opening * (1 - lit) + 0.018 * thrust + 0.045 * boom;
+    const l = Math.random() * 2 - 1;
+    const r = Math.random() * 2 - 1;
+    airL += 0.39 * (l - airL);
+    airR += 0.39 * (r - airR);
+    left[i] = fade * (body + hiss * (l - airL) + (i >= echoL ? right[i - echoL] * 0.24 : 0));
+    right[i] = fade * (body + hiss * (r - airR) + (i >= echoR ? left[i - echoR] * 0.2 : 0));
+  }
+  return buffer;
+}
+
+if (toggle && video && AudioEngine) {
   const label = toggle.querySelector("[data-sound-label]");
-  let context, master, padWave, timer;
-  let enabled = false;
-  let nextBar = 0;
-  let bar = 0;
+  let enabled = false, away = false;
+  let context, buffer, active, idle;
 
-  function initialize() {
-    context = new AudioEngine();
-    master = context.createGain();
-    master.gain.value = 0;
-    master.connect(context.destination);
-    padWave = context.createPeriodicWave([0, 0, 0, 0], [0, 1, 0.23, 0.065]);
-
-    // Independent, band-limited air in each ear.
-    const air = context.createBufferSource();
-    air.buffer = context.createBuffer(2, context.sampleRate * 3, context.sampleRate);
-    for (let channel = 0; channel < 2; channel++) {
-      const samples = air.buffer.getChannelData(channel);
-      for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() - 0.5) * 0.022;
-    }
-    const filter = context.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.value = 1400;
-    filter.Q.value = 0.6;
-    air.loop = true;
-    air.connect(filter).connect(master);
-    air.start();
-  }
-
-  function tone(hz, time, level, attack, decay, pan, wave) {
-    const oscillator = context.createOscillator();
-    const volume = context.createGain();
-    const stereo = context.createStereoPanner();
-    if (wave) oscillator.setPeriodicWave(wave);
-    oscillator.frequency.value = hz;
-    stereo.pan.value = pan;
-    volume.gain.setValueAtTime(0, time);
-    volume.gain.linearRampToValueAtTime(level, time + attack);
-    volume.gain.setTargetAtTime(0, time + attack, decay);
-    oscillator.connect(volume).connect(stereo).connect(master);
-    oscillator.start(time);
-    oscillator.stop(time + attack + decay * 7);
-  }
-
-  // Interlocking open voicings in D. Paired detuned voices drift across the stereo field.
-  const chords = [[0, 7, 14, 19], [-3, 4, 12, 19], [5, 12, 16, 21], [-5, 7, 12, 14]];
-  function score() {
-    const now = context.currentTime;
-    if (nextBar < now + 0.5) {
-      const start = Math.max(nextBar, now);
-      const chord = chords[bar % chords.length];
-      chord.forEach((step, i) => {
-        const hz = 73.416 * 2 ** (step / 12);
-        for (const side of [-1, 1]) {
-          tone(hz * (1 + side * 0.0018), start, 0.094 - i * 0.016, 3 + i, 3.8, side * 0.65, padWave);
-        }
-      });
-      const bell = 293.664 * 2 ** (chord[bar % 3 + 1] / 12);
-      const pan = bar % 2 ? 0.48 : -0.48;
-      tone(bell, start + 2, 0.046, 0.075, 1.55, pan);
-      tone(bell * 2.01, start + 2, 0.007, 0.025, 0.4, pan);
-      tone(bell, start + 2.55, 0.018, 0.12, 1.8, -pan);
-      bar++;
-      nextBar = start + 9;
-    }
-    timer = setTimeout(score, (nextBar - now - 0.35) * 1000);
-  }
-
-  function sync() {
+  function stop() {
     if (!context) return;
-    clearTimeout(timer);
-    if (document.hidden) {
-      context.suspend();
+    if (active) {
+      const now = context.currentTime;
+      active.gain.gain.setTargetAtTime(0, now, 0.009);
+      active.source.stop(now + (away || document.hidden ? 0 : 0.06));
+      active = null;
+    }
+    clearTimeout(idle);
+    if (away || document.hidden) context.suspend();
+    else if (context.state === "running") idle = setTimeout(() => context.suspend(), 100);
+  }
+
+  // Re-anchor on seeks and rate changes, and correct clock drift after buffering.
+  function sync() {
+    const ready = !video.error && Number.isFinite(video.duration) && video.duration > 0;
+    toggle.hidden = !ready;
+    if (!enabled || !ready || video.readyState < 3 || video.paused || video.ended ||
+        video.seeking || video.playbackRate <= 0 || document.hidden || away) {
+      stop();
       return;
     }
-    master.gain.setTargetAtTime(enabled ? 0.36 : 0, context.currentTime, 0.025);
-    if (enabled) {
-      context.resume().catch(() => setEnabled(false));
-      score();
-    } else {
-      timer = setTimeout(() => context.suspend(), 180);
+    const rate = video.playbackRate;
+    if (active) {
+      const elapsed = (context.currentTime - active.start) * active.rate;
+      const drift = Math.abs((active.offset + elapsed) % buffer.duration - video.currentTime);
+      if (active.rate === rate && drift < 0.09) return;
+      stop();
     }
+
+    clearTimeout(idle);
+    context.resume().catch(() => setEnabled(false));
+    buffer ??= designSound(context);
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    source.loop = video.loop;
+    source.connect(gain).connect(context.destination);
+    const start = context.currentTime;
+    const offset = video.currentTime;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.setTargetAtTime(1, start, 0.028);
+    source.start(start, offset);
+    active = { source, gain, start, offset, rate };
   }
 
   function setEnabled(on) {
@@ -96,29 +124,22 @@ if (toggle && AudioEngine) {
   }
 
   toggle.addEventListener("click", () => {
-    if (!context) initialize();
+    context ??= new AudioEngine();
     setEnabled(!enabled);
-    if (enabled) {
-      tone(440, context.currentTime, 0.1, 0.012, 0.19, -0.25);
-      tone(660, context.currentTime + 0.09, 0.08, 0.02, 0.32, 0.25);
-    }
   });
-  document.addEventListener("click", (event) => {
-    if (!enabled || toggle.contains(event.target) || !event.target.closest("a, button")) return;
-    tone(880, context.currentTime, 0.08, 0.003, 0.035, 0);
-  });
-  window.addEventListener("orbit:change", () => {
-    if (!enabled || document.hidden) return;
-    [110, 220, 330, 440].forEach((hz, i) => {
-      tone(hz, context.currentTime + 0.055 * i, 0.1 - 0.016 * i, 0.16, 0.34, i * 0.5 - 0.75, padWave);
-    });
+  for (const event of ["loadedmetadata", "playing", "pause", "ended", "seeked", "ratechange", "timeupdate", "error"]) {
+    video.addEventListener(event, sync);
+  }
+  video.addEventListener("waiting", stop);
+  video.addEventListener("seeking", stop);
+  video.addEventListener("emptied", () => {
+    buffer = null;
+    sync();
   });
   document.addEventListener("visibilitychange", sync);
-  window.addEventListener("pagehide", () => {
-    clearTimeout(timer);
-    context?.suspend();
-  });
-  window.addEventListener("pageshow", sync);
+  window.addEventListener("pagehide", () => { away = true; stop(); });
+  window.addEventListener("pageshow", () => { away = false; sync(); });
+  sync();
 } else if (toggle) {
   toggle.hidden = true;
 }

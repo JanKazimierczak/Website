@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Jan Kazimierczak — Engineering Science Portfolio</title>
   <meta name="description" content="Engineering Science portfolio by Jan Kazimierczak, featuring documented work in structural analysis, mechanism design, prototyping, and engineering design.">
-  <meta name="theme-color" content="#090912">
+  <meta name="theme-color" content="#08090b">
   <link rel="canonical" href="https://jankazimierczak.github.io/Website/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jankazimierczak.github.io/Website/">
@@ -19,8 +19,9 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261211">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/orbit/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=20261211">
-  <link rel="stylesheet" href="assets/orbit/home.css">
+  <link rel="preload" href="assets/engine/poster.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="site.css?v=20261211e">
+  <link rel="stylesheet" href="assets/orbit/home.css?v=20261211e">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -107,10 +108,14 @@
 
     <main id="main-content">
       <section class="launch" aria-labelledby="intro-title">
-        <div class="sky" aria-hidden="true"></div>
+        <div class="engine-stage">
+          <video data-engine muted playsinline loop preload="auto" poster="assets/engine/poster.webp"
+            src="assets/engine/ignition.mp4" data-ignition="2.2" data-surge="5.6"
+            aria-label="Side cutaway of a rocket engine in slow motion. A blue glow grows into a flame inside the chamber, then a bright exhaust plume streams out of the nozzle."></video>
+        </div>
         <div class="intro">
           <h1 id="intro-title">Jan <span>Kazimierczak<span class="full-stop">.</span></span></h1>
-          <p>Engineering Science student at U of T, focused on aerospace.</p>
+          <p>Engineering Science student at the University of Toronto, focused on aerospace.</p>
           <div class="intro-links">
             <a class="button" href="#selected-work">Explore projects
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>
@@ -120,27 +125,25 @@
             </a>
           </div>
         </div>
-        <div class="moon-control" hidden tabindex="0" role="group" aria-label="Interactive Moon. Drag or use arrow keys to rotate.">
-          <span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8-4 4 4 4m14-8 4 4-4 4M1 12h22" /></svg>
-            Drag to rotate
-          </span>
-        </div>
-        <div class="sky-footer">
-          <div class="location">
-            <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11"/><ellipse cx="14" cy="14" rx="5.4" ry="11"/><path d="M3 14h22M5 8q9 3 18 0M5 20q9-3 18 0"/></svg>
-            <div>Toronto, Canada<time data-local-time></time></div>
-          </div>
-          <div class="scene-controls">
-            <button type="button" data-scene hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true" class="planet-icon"><circle cx="12" cy="12" r="8"/><path d="M4.3 12c-6.5 7.8-1.1 8.2 9 2.2S25 .4 17 4.8"/></svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true" class="wave-icon"><path d="M1 7q5-4 11 0t11 0M1 12q5-4 11 0t11 0M1 17q5-4 11 0t11 0"/></svg>
-              <span>Enter orbit</span>
-            </button>
-            <button type="button" data-pause aria-label="Pause animation" hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M8.5 6v12m7-12v12"/><path class="play-icon" d="M8 5.5v13L18 12Z"/></svg>
-            </button>
-          </div>
+        <div class="playback" role="group" aria-label="Engine animation controls" hidden>
+          <div class="clip-title">Engine ignition <span>Slow motion</span></div>
+          <button type="button" data-pause aria-label="Pause animation">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="pause-icon" d="M7 5h3v14H7zM14 5h3v14h-3z"/>
+              <path class="play-icon" d="M7 4.5v15L19 12z"/>
+            </svg>
+          </button>
+          <button type="button" data-replay aria-label="Replay from the start">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.5 9a8.5 8.5 0 1 1-.7 5"/></svg>
+          </button>
+          <input data-seek type="range" min="0" max="100" value="0" step="any" aria-label="Seek through the animation. Left and right arrows step one frame.">
+          <span data-time>00:00 / 00:00</span>
+          <button type="button" data-cinema aria-pressed="false" aria-label="Enter cinema mode">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="expand-icon" d="M3 9V4h6m6 0h6v5M3 15v5h6m6 0h6v-5"/>
+              <path class="contract-icon" d="M9 3v6H3m18 0h-6V3M9 21v-6H3m18 0h-6v6"/>
+            </svg>
+          </button>
         </div>
       </section>
       <div class="container">
@@ -310,12 +313,12 @@
           <a href="about.html">About</a>
           <a href="contact.html">Contact</a>
         </nav>
-        <p class="footer-meta">© <span data-year></span> Jan Kazimierczak · <a href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noopener noreferrer">Lunar maps by NASA’s Scientific Visualization Studio</a></p>
+        <p class="footer-meta">© <span data-year></span> Jan Kazimierczak</p>
       </div>
     </footer>
   </div>
   <script src="site.js?v=20261001"></script>
-  <script type="module" src="assets/orbit/launch.js"></script>
-  <script type="module" src="assets/orbit/sound.js"></script>
+  <script type="module" src="assets/orbit/launch.js?v=20261211e"></script>
+  <script type="module" src="assets/orbit/sound.js?v=20261211e"></script>
 </body>
 </html>

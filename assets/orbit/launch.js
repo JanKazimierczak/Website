@@ -1,209 +1,159 @@
-import { makeWaves } from "./waves.js";
-
-const launch = document.querySelector(".launch");
-const sky = launch.querySelector(".sky");
-const pause = launch.querySelector("[data-pause]");
-const switcher = launch.querySelector("[data-scene]");
-const drag = launch.querySelector(".moon-control");
-const intro = launch.querySelector(".intro");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
-const clock = launch.querySelector("time");
-const local = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/Toronto", hourCycle: "h23", hour: "2-digit", minute: "2-digit",
-  second: "2-digit", timeZoneName: "short"
-});
-function updateClock() {
-  const now = new Date();
-  clock.textContent = local.format(now);
-  clock.dateTime = now.toISOString();
-}
-updateClock();
-setInterval(updateClock, 1000);
+const launch = document.querySelector(".launch");
+const video = launch?.querySelector("[data-engine]");
 
-// The poster and all links work independently of WebGL.
-async function start() {
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("webgl2", { antialias: true, alpha: false });
-  if (!context) return;
-  const THREE = await import("./three.module.min.js");
-  const renderer = new THREE.WebGLRenderer({ canvas, context });
-  renderer.autoClear = false;
-  const waves = makeWaves(THREE);
-  const { time, aspect, orbit, pointer, ripple, scroll, density } = waves.uniforms;
-  const target = new THREE.Vector2();
-  let paused = motion.matches;
-  let visible = true, frame = 0, last = 0;
-  let quality = 1, slowFrames = 0;
-  let lunar, preparation;
-  let spinX = 0, spinY = 0, grabbed = false, x, y;
-  let transition = 0, destination = 0;
-  let lost = false;
-  sky.append(canvas);
+if (video) {
+  const intro = launch.querySelector(".intro");
+  const controls = launch.querySelector(".playback");
+  const pause = controls.querySelector("[data-pause]");
+  const replay = controls.querySelector("[data-replay]");
+  const cinema = controls.querySelector("[data-cinema]");
+  const seek = controls.querySelector("[data-seek]");
+  const time = controls.querySelector("[data-time]");
 
-  function schedule() {
-    if (frame || !visible || document.hidden || lost) return;
-    frame = requestAnimationFrame(render);
-  }
-  function render(now) {
-    frame = 0;
-    if (!visible || lost) return;
-    const elapsed = last ? (now - last) / 1000 : 0;
-    if (elapsed > 0 && elapsed < .015 && !paused) return schedule();
-    const dt = Math.min(.08, elapsed);
-    // Reduce fill cost on older GPUs without changing the layout or pace.
-    if (!paused && quality > .55) {
-      slowFrames = elapsed > .043 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
-      if (slowFrames >= 16) {
-        quality *= .74;
-        slowFrames = 0;
-        resize();
-      }
-    }
-    last = now;
-    if (!paused) {
-      time.value += dt;
-      pointer.value.lerp(target, 1 - Math.exp(-4.5 * dt));
-      scroll.value = Math.min(1, Math.max(0, -launch.getBoundingClientRect().top / launch.clientHeight));
-    }
-    if (destination !== transition) {
-      const step = paused ? 1 : Math.min(.5, elapsed / 1.06);
-      transition = destination ? Math.min(1, transition + step) : Math.max(0, transition - step);
-      orbit.value = transition * transition * (3 - 2 * transition);
-    }
-    waves.render(renderer);
-    lunar?.render(renderer, aspect.value, time.value, orbit.value, spinX, spinY, pointer.value);
-    sky.classList.add("ready");
-    if (!paused || transition !== destination) schedule();
-  }
-  function resize() {
-    const { clientWidth: width, clientHeight: height } = launch;
-    aspect.value = width / height;
-    const ratio = quality * Math.min(devicePixelRatio, 2, Math.sqrt(3100000 / (width * height)));
-    density.value = ratio * THREE.MathUtils.clamp(width/1450, .8, 1.55);
-    renderer.setDrawingBufferSize(width, height, ratio);
-    schedule();
-  }
-  new ResizeObserver(resize).observe(launch);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    last = 0;
-    if (visible) schedule();
-  }).observe(launch);
-  document.addEventListener("visibilitychange", schedule);
-  canvas.addEventListener("webglcontextlost", (e) => {
-    e.preventDefault();
-    lost = true;
-    sky.classList.remove("ready");
-    launch.classList.remove("is-orbit");
-    drag.hidden = pause.hidden = switcher.hidden = true;
-  });
-  canvas.addEventListener("webglcontextrestored", () => {
-    lost = false;
-    pause.hidden = switcher.hidden = false;
-    changeScene(false);
-    transition = orbit.value = 0;
-    resize();
-  });
+  // Keep the visitor's choice separate from temporary pauses during a seek,
+  // a scroll past the hero, or a tab switch. Audio follows native video events.
+  let wantsPlay = !motion.matches;
+  let visible = !("IntersectionObserver" in window);
+  let scrubbing = false;
+  let away = false;
 
-  function setPause(state) {
-    last = 0;
-    paused = state;
-    pause.setAttribute("aria-label", paused ? "Play animation" : "Pause animation");
-    launch.classList.toggle("paused", paused);
-    schedule();
+  function label(button, text) {
+    button.setAttribute("aria-label", text);
+    button.title = text;
   }
-  motion.addEventListener("change", () => setPause(motion.matches));
-  pause.addEventListener("click", () => setPause(!paused));
-  function locate(event) {
-    const box = sky.getBoundingClientRect();
-    target.set(2*(event.clientX-box.left)/box.width-1, 1-2*(event.clientY-box.top)/box.height);
+
+  function setCinema(active) {
+    launch.classList.toggle("cinema", active);
+    intro.inert = active;
+    intro.setAttribute("aria-hidden", String(active));
+    cinema.setAttribute("aria-pressed", String(active));
+    label(cinema, active ? "Exit cinema mode" : "Enter cinema mode");
   }
-  launch.addEventListener("pointermove", locate);
-  launch.addEventListener("pointerleave", () => target.set(0,0));
-  launch.addEventListener("pointerdown", event => {
-    if (paused || destination || event.target.closest("a,button")) return;
-    locate(event);
-    ripple.value.set(target.x, target.y, time.value);
-  });
-  drag.addEventListener("pointerdown", event => {
-    if (!event.isPrimary) return;
-    drag.setPointerCapture(event.pointerId);
-    grabbed = true;
-    x = event.clientX;
-    y = event.clientY;
-  });
-  drag.addEventListener("lostpointercapture", () => { grabbed = false; });
-  drag.addEventListener("pointermove", event => {
-    if (!event.isPrimary || !grabbed) return;
-    spinY += (event.clientX - x) * 4 / drag.clientWidth;
-    spinX += (event.clientY - y) * 4 / drag.clientHeight;
-    x = event.clientX;
-    y = event.clientY;
-    schedule();
-  });
-  drag.addEventListener("keydown", event => {
-    if (!event.key.startsWith("Arrow")) return;
-    event.preventDefault();
-    if (event.key === "ArrowLeft") spinY -= .2;
-    if (event.key === "ArrowRight") spinY += .2;
-    if (event.key === "ArrowUp") spinX -= .2;
-    if (event.key === "ArrowDown") spinX += .2;
-    schedule();
-  });
-  function changeScene(enter) {
-    destination = Number(enter);
-    last = 0;
-    if (paused) transition = orbit.value = destination;
-    if (enter) spinX = spinY = 0;
-    launch.classList.toggle("is-orbit", enter);
-    drag.hidden = !enter;
-    switcher.querySelector("span").textContent = enter ? "Back to waves" : "Enter orbit";
-    if (!paused) {
-      intro.animate([
-        { opacity: 0, filter: "blur(12px)", translate: "0 18px" },
-        { opacity: 1, filter: "blur(0)", translate: "0" }
-      ], { duration: 780, delay: 120, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" });
+
+  function updateButton() {
+    launch.classList.toggle("paused", video.paused);
+    label(pause, video.paused ? "Play animation" : "Pause animation");
+  }
+
+  function syncPlayback() {
+    if (video.error || !wantsPlay || !visible || away || document.hidden || scrubbing) {
+      video.pause();
+    } else if (video.paused) {
+      video.play().catch(error => {
+        // An interrupted play request is expected when the page goes offscreen.
+        // If autoplay was denied, leave the poster and manual play button ready.
+        if (video.paused && error.name !== "AbortError") wantsPlay = false;
+        updateButton();
+      });
     }
-    window.dispatchEvent(new Event("orbit:change"));
-    schedule();
+    updateButton();
   }
-  // Fetch the terrain only if the visitor shows interest in this scene.
-  function prepare() {
-    preparation ??= import("./lunar.js").then(module => module.makeOrbit(THREE));
-    return preparation;
+
+  function format(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const remainder = Math.floor(seconds % 60);
+    return String(minutes).padStart(2, "0") + ":" + String(remainder).padStart(2, "0");
   }
-  for (const event of ["pointerenter", "focus"]) {
-    switcher.addEventListener(event, () => prepare().catch(() => { preparation = null; }));
-  }
-  switcher.addEventListener("click", async () => {
-    if (switcher.getAttribute("aria-busy") === "true") return;
-    if (!lunar) {
-      switcher.setAttribute("aria-busy", "true");
-      switcher.querySelector("span").textContent = "Loading…";
-      try {
-        lunar = await prepare();
-      } catch {
-        preparation = null;
-        switcher.querySelector("span").textContent = "Retry orbit";
-        return;
-      } finally {
-        switcher.removeAttribute("aria-busy");
-      }
+
+  function updateTime() {
+    const duration = Number.isFinite(video.duration) ? video.duration : 0;
+    seek.disabled = !duration;
+    const percent = duration ? video.currentTime / duration * 100 : 0;
+    if (!scrubbing) seek.value = percent;
+    controls.style.setProperty("--progress", seek.value + "%");
+    const text = format(video.currentTime) + " / " + format(Math.round(duration));
+    if (time.textContent !== text) {
+      time.textContent = text;
+      seek.setAttribute("aria-valuetext", text);
     }
-    if (!lost) changeScene(!destination);
+  }
+
+  pause.addEventListener("click", () => {
+    wantsPlay = video.paused;
+    syncPlayback();
   });
+  replay.addEventListener("click", () => {
+    video.currentTime = 0;
+    wantsPlay = true;
+    updateTime();
+    syncPlayback();
+  });
+  cinema.addEventListener("click", () => setCinema(!launch.classList.contains("cinema")));
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && destination && !document.querySelector(".mobile-nav.is-open")) {
-      if (document.activeElement === drag) switcher.focus({ preventScroll: true });
-      changeScene(false);
+    if (event.key === "Escape" && launch.classList.contains("cinema")) setCinema(false);
+  });
+
+  // Use the source frame rate for fine inspection from the keyboard.
+  seek.addEventListener("keydown", event => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (!Number.isFinite(video.duration)) return;
+    event.preventDefault();
+    wantsPlay = false;
+    syncPlayback();
+    const frame = Math.round(video.currentTime * 30);
+    const direction = event.key === "ArrowRight" ? 1 : -1;
+    video.currentTime = Math.max(0, Math.min(video.duration - 1 / 30, (frame + direction) / 30));
+    updateTime();
+  });
+  seek.addEventListener("input", () => {
+    video.currentTime = video.duration * seek.valueAsNumber / 100;
+    updateTime();
+  });
+  seek.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    scrubbing = true;
+    seek.setPointerCapture(event.pointerId);
+    syncPlayback();
+  });
+  function endScrub() {
+    if (!scrubbing) return;
+    scrubbing = false;
+    syncPlayback();
+  }
+  seek.addEventListener("lostpointercapture", endScrub);
+  seek.addEventListener("blur", endScrub);
+
+  // Video frame callbacks sleep automatically when playback stops. The native
+  // timeupdate event also covers paused seeks and older browsers.
+  function onFrame() {
+    updateTime();
+    video.requestVideoFrameCallback(onFrame);
+  }
+  video.requestVideoFrameCallback?.(onFrame);
+  for (const event of ["loadedmetadata", "durationchange", "seeked", "timeupdate"]) {
+    video.addEventListener(event, updateTime);
+  }
+  video.addEventListener("play", updateButton);
+  video.addEventListener("pause", updateButton);
+  video.addEventListener("error", () => {
+    controls.hidden = true;
+    setCinema(false);
+    syncPlayback();
+  });
+  motion.addEventListener("change", () => {
+    if (motion.matches) {
+      wantsPlay = false;
+      syncPlayback();
     }
   });
-  pause.hidden = switcher.hidden = false;
-  setPause(paused);
-  resize();
-}
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncPlayback();
+    }).observe(launch);
+  }
+  document.addEventListener("visibilitychange", syncPlayback);
+  window.addEventListener("pagehide", () => { away = true; syncPlayback(); });
+  window.addEventListener("pageshow", () => { away = false; syncPlayback(); });
 
-start().catch(error => console.warn("Static wave scene in use.", error));
+  label(replay, "Replay animation");
+  time.setAttribute("aria-live", "off");
+  setCinema(false);
+  updateTime();
+  syncPlayback();
+  controls.hidden = Boolean(video.error);
+}
 
 for (const link of document.querySelectorAll(".featured-project-media")) {
   link.addEventListener("pointermove", event => {
