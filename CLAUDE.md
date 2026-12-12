@@ -7,7 +7,7 @@ dependencies. GitHub Pages serves **the repository root of `main`** directly;
 ## Commands
 
 ```sh
-npm run dev          # python3 -m http.server 4173
+npm run dev          # Node preview server on 127.0.0.1:4173 with media range support
 npm test             # node --check on every script, then validate the source tree
 npm run build        # write dist/ (SITE_URL=… regenerates sitemap + robots)
 npm run test:production   # re-run the validator against dist/

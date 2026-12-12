@@ -1,14 +1,20 @@
-# Engine ignition
+# Portfolio opening
 
-The homepage plays a silent 12-second H.264 loop. The Metal shader draws an original, fictional engine using a moving cutaway view, procedurally shaded metal, and volumetric fire. The geometry and timing are artistic choices. The optional audio comes from `assets/orbit/sound.js`.
+The opening runs once on arrival. A perspective camera begins inside the fictional engine, follows the gas front and arcs outside to show the long exhaust plume. The last image becomes the homepage artwork. Scrolling or pressing Escape reveals the page immediately. Internal navigation, history restores, anchor links, data-saving mode and reduced motion bypass the sequence.
 
-To reproduce the master from the repository root on a Mac with Metal, Xcode command line tools and FFmpeg with libx264, run the following commands. No renderer is needed for normal site builds.
+The pictures are original. SpaceX [test photography](https://commons.wikimedia.org/wiki/File:Raptor-test-9-25-2016.jpg) and [this side view](https://cdn.wccftech.com/wp-content/uploads/2020/07/SPACEX-RAPTOR-STATIC-FIRE-2019.jpg) informed the color progression and the luminous, pointed regions in the plume. The lighting and motion are artistic interpretations. No physical measurements or engineering conclusions should be inferred.
+
+## Rebuilding the imagery
+
+Only the files under `assets/engine` are required at runtime. To regenerate the desktop and portrait animations on a Mac with Metal, Xcode command line tools, FFmpeg with libx264 and cwebp, run these commands from the repository root.
 
 ```sh
-mkdir -p tmp/engine
-clang++ -O3 -std=c++17 -fobjc-arc -framework Metal -framework Foundation scripts/engine/render.mm -o tmp/engine/render
-tmp/engine/render 1792 0 360 30 252 | ffmpeg -v error -y -f rawvideo -s 1792x1792 -pix_fmt rgba -r 30 -i - -vf "scale=1280:1280:flags=lanczos:out_color_matrix=bt709" -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:v libx264 -preset fast -crf 17 -g 20 -pix_fmt yuv420p -movflags +faststart -an tmp/engine/master.mp4
-ffmpeg -y -i tmp/engine/master.mp4 -c:v libx264 -crf 21 -preset slow -pix_fmt yuv420p -movflags +faststart -g 30 -an assets/engine/ignition.mp4
+bash scripts/engine/render.sh
+bash scripts/engine/stills.sh
 ```
 
-The poster is a WebP still from 5.85 seconds. Keep the playback controls at 30 fps if changing the loop. To test seeking, use a server with HTTP byte-range support.
+The first command renders two shutter samples per output frame and downscales them to 30 fps. The second extracts matching first and last frames. Bump the asset versions in the page and stylesheet when republishing.
+
+The Metal code runs offline. The browser decodes only the selected orientation. The audio in `assets/orbit/sound.js` is synthesized on request and follows the animation clock. Keep its cue times aligned with the camera shot.
+
+Use `npm run dev` to preview at [localhost](http://127.0.0.1:4173/). Check both layouts before running `npm test`, `npm run build` and `npm run test:production`.

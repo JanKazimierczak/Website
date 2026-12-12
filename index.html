@@ -19,9 +19,19 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261211">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/orbit/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/engine/poster.webp" as="image" fetchpriority="high">
+  <script>
+    // Only a fresh arrival or explicit reload starts the opening sequence.
+    const navigationKind = performance.getEntriesByType("navigation")[0]?.type;
+    const returningHome = navigationKind === "navigate" && document.referrer.startsWith(new URL("./", location.href).href);
+    if (!returningHome && !location.hash && navigationKind !== "back_forward" &&
+        !navigator.connection?.saveData && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      document.documentElement.classList.add("igniting");
+      window.entranceFallback = setTimeout(() => document.documentElement.classList.remove("igniting"), 4600);
+    }
+  </script>
   <link rel="stylesheet" href="site.css?v=20261211e">
-  <link rel="stylesheet" href="assets/orbit/home.css?v=20261211e">
+  <link rel="stylesheet" href="assets/orbit/home.css?v=flight2">
+  <link rel="stylesheet" href="assets/orbit/gallery.css?v=flight2">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -94,6 +104,7 @@
               <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
               <span data-sound-label>Sound off</span>
             </button>
+            <a class="header-cv" href="https://www.linkedin.com/in/jankazimierczak" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
             <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" data-nav-toggle><span></span><span></span><span></span></button>
           </div>
         </nav>
@@ -108,10 +119,11 @@
 
     <main id="main-content">
       <section class="launch" aria-labelledby="intro-title">
-        <div class="engine-stage">
-          <video data-engine muted playsinline loop preload="auto" poster="assets/engine/poster.webp"
-            src="assets/engine/ignition.mp4" data-ignition="2.2" data-surge="5.6"
-            aria-label="Side cutaway of a rocket engine in slow motion. A blue glow grows into a flame inside the chamber, then a bright exhaust plume streams out of the nozzle."></video>
+        <div class="engine-stage" aria-hidden="true">
+          <picture>
+            <source media="(max-aspect-ratio: 11/10)" srcset="assets/engine/end-phone.webp" type="image/webp">
+            <img class="flight" src="assets/engine/poster.webp?v=flight2" alt="" width="1920" height="1080" decoding="async" fetchpriority="high">
+          </picture>
         </div>
         <div class="intro">
           <h1 id="intro-title">Jan <span>Kazimierczak<span class="full-stop">.</span></span></h1>
@@ -125,25 +137,14 @@
             </a>
           </div>
         </div>
-        <div class="playback" role="group" aria-label="Engine animation controls" hidden>
-          <div class="clip-title">Engine ignition <span>Slow motion</span></div>
-          <button type="button" data-pause aria-label="Pause animation">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path class="pause-icon" d="M7 5h3v14H7zM14 5h3v14h-3z"/>
-              <path class="play-icon" d="M7 4.5v15L19 12z"/>
-            </svg>
-          </button>
-          <button type="button" data-replay aria-label="Replay from the start">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.5 9a8.5 8.5 0 1 1-.7 5"/></svg>
-          </button>
-          <input data-seek type="range" min="0" max="100" value="0" step="any" aria-label="Seek through the animation. Left and right arrows step one frame.">
-          <span data-time>00:00 / 00:00</span>
-          <button type="button" data-cinema aria-pressed="false" aria-label="Enter cinema mode">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path class="expand-icon" d="M3 9V4h6m6 0h6v5M3 15v5h6m6 0h6v-5"/>
-              <path class="contract-icon" d="M9 3v6H3m18 0h-6V3M9 21v-6H3m18 0h-6v6"/>
-            </svg>
-          </button>
+        <div class="hero-bottom">
+          <a href="#selected-work" class="scroll-cue"><span aria-hidden="true"><i></i></span>Scroll to explore</a>
+        </div>
+        <div class="ignition" aria-hidden="true" inert>
+          <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback data-engine data-ignition="2.8" data-surge="5.3">
+            <source media="(max-aspect-ratio: 11/10)" src="assets/engine/portrait.mp4?v=flight2" type="video/mp4">
+            <source src="assets/engine/ignition.mp4?v=flight2" type="video/mp4">
+          </video>
         </div>
       </section>
       <div class="container">
@@ -318,7 +319,8 @@
     </footer>
   </div>
   <script src="site.js?v=20261001"></script>
-  <script type="module" src="assets/orbit/launch.js?v=20261211e"></script>
-  <script type="module" src="assets/orbit/sound.js?v=20261211e"></script>
+  <script type="module" src="assets/orbit/launch.js?v=flight2"></script>
+  <script type="module" src="assets/orbit/sound.js?v=flight2"></script>
+  <script type="module" src="assets/orbit/gallery.js?v=flight2"></script>
 </body>
 </html>

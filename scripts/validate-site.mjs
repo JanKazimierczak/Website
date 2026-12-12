@@ -41,10 +41,16 @@ const requiredFiles = [
   "assets/orbit/launch.js",
   "assets/orbit/sound.js",
   "assets/orbit/home.css",
+  "assets/orbit/gallery.css",
+  "assets/orbit/gallery.js",
   "assets/orbit/interiors.css",
   "assets/orbit/inter.woff2",
   "assets/orbit/plex.woff2",
   "assets/engine/ignition.mp4",
+  "assets/engine/portrait.mp4",
+  "assets/engine/end-phone.webp",
+  "assets/engine/opening.webp",
+  "assets/engine/opening-phone.webp",
   "assets/engine/poster.webp",
   "stocks.css",
   "stocks.js",
@@ -118,6 +124,12 @@ for (const file of htmlFiles) {
   record(!html.includes("[PLACEHOLDER:"), `${label}: production HTML exposes a factual placeholder`);
   record(!html.includes("BEEM.png"), `${label}: references the mislabeled HEIF asset BEEM.png`);
   record(!html.includes("WEB3FORMS_KEY"), `${label}: exposes the retired form API key`);
+
+  if (file === "index.html") {
+    const opening = html.match(/<video\b[^>]*\bdata-engine\b[^>]*>/i)?.[0] || "";
+    record(/\bmuted\b/i.test(opening) && /\bplaysinline\b/i.test(opening), "Opening animation must start muted and inline");
+    record(!/\s(?:controls|autoplay|loop)\b/i.test(opening), "Opening animation must run once under page control");
+  }
 
   if (!isRedirect) {
     record(/<meta[^>]+name="description"/i.test(html), `${label}: missing meta description`);

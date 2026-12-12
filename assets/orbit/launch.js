@@ -1,173 +1,135 @@
+const root = document.documentElement;
+const intro = document.querySelector("[data-engine]");
+const stage = document.querySelector(".launch");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
-const launch = document.querySelector(".launch");
-const video = launch?.querySelector("[data-engine]");
+const clamp = n => Math.min(1, Math.max(0, n));
+const active = () => root.classList.contains("igniting");
+let loading, frameCallback, idle, transition;
 
-if (video) {
-  const intro = launch.querySelector(".intro");
-  const controls = launch.querySelector(".playback");
-  const pause = controls.querySelector("[data-pause]");
-  const replay = controls.querySelector("[data-replay]");
-  const cinema = controls.querySelector("[data-cinema]");
-  const seek = controls.querySelector("[data-seek]");
-  const time = controls.querySelector("[data-time]");
-
-  // Keep the visitor's choice separate from temporary pauses during a seek,
-  // a scroll past the hero, or a tab switch. Audio follows native video events.
-  let wantsPlay = !motion.matches;
-  let visible = !("IntersectionObserver" in window);
-  let scrubbing = false;
-  let away = false;
-
-  function label(button, text) {
-    button.setAttribute("aria-label", text);
-    button.title = text;
+// This layer only exists for the initial shot. The final rendered frame
+// belongs to the page and responds to scroll without a second playback.
+function reveal(quick = false) {
+  if (!active()) return;
+  clearTimeout(loading);
+  clearTimeout(window.entranceFallback);
+  if (frameCallback) intro.cancelVideoFrameCallback?.(frameCallback);
+  intro.pause();
+  root.classList.remove("igniting");
+  if (!motion.matches && !document.hidden && window.scrollY < stage.clientHeight) {
+    root.classList.add("arriving");
+    root.classList.toggle("quick", quick);
+    transition = setTimeout(finish, 1440);
+  } else {
+    finish();
   }
-
-  function setCinema(active) {
-    launch.classList.toggle("cinema", active);
-    intro.inert = active;
-    intro.setAttribute("aria-hidden", String(active));
-    cinema.setAttribute("aria-pressed", String(active));
-    label(cinema, active ? "Exit cinema mode" : "Enter cinema mode");
+}
+function finish() {
+  root.classList.remove("arriving", "quick");
+  clearTimeout(transition);
+  // Let the browser discard the decoder and any outstanding requests.
+  if (intro.isConnected) {
+    intro.parentElement.remove();
+    intro.replaceChildren();
+    intro.load();
   }
+}
 
-  function updateButton() {
-    launch.classList.toggle("paused", video.paused);
-    label(pause, video.paused ? "Play animation" : "Pause animation");
-  }
-
-  function syncPlayback() {
-    if (video.error || !wantsPlay || !visible || away || document.hidden || scrubbing) {
-      video.pause();
-    } else if (video.paused) {
-      video.play().catch(error => {
-        // An interrupted play request is expected when the page goes offscreen.
-        // If autoplay was denied, leave the poster and manual play button ready.
-        if (video.paused && error.name !== "AbortError") wantsPlay = false;
-        updateButton();
-      });
-    }
-    updateButton();
-  }
-
-  function format(seconds) {
-    const minutes = Math.floor(seconds / 60);
-    const remainder = Math.floor(seconds % 60);
-    return String(minutes).padStart(2, "0") + ":" + String(remainder).padStart(2, "0");
-  }
-
-  function updateTime() {
-    const duration = Number.isFinite(video.duration) ? video.duration : 0;
-    seek.disabled = !duration;
-    const percent = duration ? video.currentTime / duration * 100 : 0;
-    if (!scrubbing) seek.value = percent;
-    controls.style.setProperty("--progress", seek.value + "%");
-    const text = format(video.currentTime) + " / " + format(Math.round(duration));
-    if (time.textContent !== text) {
-      time.textContent = text;
-      seek.setAttribute("aria-valuetext", text);
-    }
-  }
-
-  pause.addEventListener("click", () => {
-    wantsPlay = video.paused;
-    syncPlayback();
+function frame() {
+  if (!active()) return;
+  // Follow the camera pan when the viewport crops the sides of the shot.
+  const x = clamp((intro.currentTime - 7.6) / 3.5);
+  const settle = clamp((intro.currentTime - 12.3) / 2.68);
+  const side = x * x * (3 - 2 * x);
+  const landing = settle * settle * (3 - 2 * settle);
+  intro.style.setProperty("--framing", 50 + 45 * side - 21.5 * landing + "%");
+  intro.style.setProperty("--wide", side - landing);
+  frameCallback = intro.requestVideoFrameCallback?.(frame);
+}
+function watchLoad() {
+  clearTimeout(loading);
+  if (active() && !document.hidden) loading = setTimeout(() => reveal(true), 4500);
+}
+function resume() {
+  if (!active() || !intro.paused || document.hidden || intro.ended) return;
+  watchLoad();
+  intro.play().catch(error => {
+    if (error.name !== "AbortError") reveal(true);
   });
-  replay.addEventListener("click", () => {
-    video.currentTime = 0;
-    wantsPlay = true;
-    updateTime();
-    syncPlayback();
+}
+
+if (active()) {
+  clearTimeout(window.entranceFallback);
+  intro.muted = true;
+  intro.addEventListener("playing", () => clearTimeout(loading));
+  intro.addEventListener("waiting", watchLoad);
+  intro.addEventListener("ended", () => reveal());
+  // An unmatched portrait source can emit an error while the landscape
+  // source loads normally. Only abandon the selected animation on failure.
+  intro.addEventListener("error", () => reveal(true));
+  if (!intro.requestVideoFrameCallback) intro.addEventListener("timeupdate", frame);
+  frame();
+  resume();
+  document.addEventListener("visibilitychange", () => {
+    if (!active()) return;
+    if (document.hidden) {
+      clearTimeout(loading);
+      intro.pause();
+    } else {
+      resume();
+    }
   });
-  cinema.addEventListener("click", () => setCinema(!launch.classList.contains("cinema")));
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && launch.classList.contains("cinema")) setCinema(false);
+    if (event.key === "Escape" || event.key === "PageDown") reveal(true);
   });
+  document.querySelector(".skip-link").addEventListener("focus", () => reveal(true));
+  window.addEventListener("pagehide", () => {
+    reveal(true);
+    finish();
+  });
+} else {
+  finish();
+}
 
-  // Use the source frame rate for fine inspection from the keyboard.
-  seek.addEventListener("keydown", event => {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    if (!Number.isFinite(video.duration)) return;
+for (const home of document.querySelectorAll('.site-header a[href="index.html"]')) {
+  home.addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    wantsPlay = false;
-    syncPlayback();
-    const frame = Math.round(video.currentTime * 30);
-    const direction = event.key === "ArrowRight" ? 1 : -1;
-    video.currentTime = Math.max(0, Math.min(video.duration - 1 / 30, (frame + direction) / 30));
-    updateTime();
-  });
-  seek.addEventListener("input", () => {
-    video.currentTime = video.duration * seek.valueAsNumber / 100;
-    updateTime();
-  });
-  seek.addEventListener("pointerdown", event => {
-    if (event.button !== 0 || !event.isPrimary) return;
-    scrubbing = true;
-    seek.setPointerCapture(event.pointerId);
-    syncPlayback();
-  });
-  function endScrub() {
-    if (!scrubbing) return;
-    scrubbing = false;
-    syncPlayback();
-  }
-  seek.addEventListener("lostpointercapture", endScrub);
-  seek.addEventListener("blur", endScrub);
-
-  // Video frame callbacks sleep automatically when playback stops. The native
-  // timeupdate event also covers paused seeks and older browsers.
-  function onFrame() {
-    updateTime();
-    video.requestVideoFrameCallback(onFrame);
-  }
-  video.requestVideoFrameCallback?.(onFrame);
-  for (const event of ["loadedmetadata", "durationchange", "seeked", "timeupdate"]) {
-    video.addEventListener(event, updateTime);
-  }
-  video.addEventListener("play", updateButton);
-  video.addEventListener("pause", updateButton);
-  video.addEventListener("error", () => {
-    controls.hidden = true;
-    setCinema(false);
-    syncPlayback();
-  });
-  motion.addEventListener("change", () => {
-    if (motion.matches) {
-      wantsPlay = false;
-      syncPlayback();
-    }
-  });
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      syncPlayback();
-    }).observe(launch);
-  }
-  document.addEventListener("visibilitychange", syncPlayback);
-  window.addEventListener("pagehide", () => { away = true; syncPlayback(); });
-  window.addEventListener("pageshow", () => { away = false; syncPlayback(); });
-
-  label(replay, "Replay animation");
-  time.setAttribute("aria-live", "off");
-  setCinema(false);
-  updateTime();
-  syncPlayback();
-  controls.hidden = Boolean(video.error);
-}
-
-for (const link of document.querySelectorAll(".featured-project-media")) {
-  link.addEventListener("pointermove", event => {
-    if (motion.matches || event.pointerType !== "mouse") return;
-    const box = link.getBoundingClientRect();
-    const x = (event.clientX - box.left) / box.width;
-    const y = (event.clientY - box.top) / box.height;
-    link.style.setProperty("--pitch", (0.5 - y)*7 + "deg");
-    link.style.setProperty("--yaw", (x - 0.5)*8 + "deg");
-    link.style.setProperty("--light-x", x*100 + "%");
-    link.style.setProperty("--light-y", y*100 + "%");
-  });
-  link.addEventListener("pointerleave", () => {
-    link.style.removeProperty("--pitch");
-    link.style.removeProperty("--yaw");
+    reveal(true);
+    window.scrollTo({ top: 0, behavior: motion.matches ? "instant" : "smooth" });
+    if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
   });
 }
+
+// Ordinary scrolling carries the engine up and away as the projects move in.
+let visible = true;
+function moveStage() {
+  idle = 0;
+  const bounds = stage.getBoundingClientRect();
+  if (bounds.top < -6) reveal(true);
+  const travel = motion.matches ? 0 : clamp(-bounds.top / bounds.height);
+  const flight = travel * (2 - travel);
+  stage.style.setProperty("--drift-x", 12 * flight + "%");
+  stage.style.setProperty("--drift-y", -28 * flight + "%");
+  stage.style.setProperty("--scale", 1 + flight * .40);
+  stage.style.setProperty("--roll", -9 * flight + "deg");
+  stage.style.setProperty("--copy-y", .135 * travel * bounds.height + "px");
+  stage.style.setProperty("--copy-opacity", 1 - clamp((travel - .14) * 1.88));
+  stage.style.setProperty("--cue-opacity", 1 - clamp(travel * 3.92));
+}
+function queueStage() {
+  if ((visible || active()) && !idle) idle = requestAnimationFrame(moveStage);
+}
+window.addEventListener("scroll", queueStage, { passive: true });
+window.addEventListener("resize", queueStage);
+motion.addEventListener("change", () => {
+  if (motion.matches) reveal(true);
+  moveStage();
+});
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (!visible) reveal(true);
+    queueStage();
+  }).observe(stage);
+}
+moveStage();
