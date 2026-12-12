@@ -20,9 +20,9 @@ body:not(.home-page) main::before {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 56% 44% at 86% 60%, rgb(230 126 44 / 13%), transparent),
-    radial-gradient(ellipse 72% 62% at 19% 37%, rgb(89 127 155 / 21%), transparent),
-    linear-gradient(165deg, #1a1e21, #111417 58%, transparent);
+    radial-gradient(ellipse 56% 44% at 86% 60%, rgb(117 79 206 / 17%), transparent),
+    radial-gradient(ellipse 72% 62% at 19% 37%, rgb(75 99 170 / 17%), transparent),
+    linear-gradient(165deg, #191826, #10111b 58%, transparent);
   mask-image: linear-gradient(transparent, #000 26%, #000 55%, transparent);
 }
 

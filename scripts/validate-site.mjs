@@ -38,20 +38,24 @@ const requiredFiles = [
   "arch-project.html",
   "site.css",
   "site.js",
-  "assets/orbit/launch.js",
-  "assets/orbit/sound.js",
+  "assets/orbit/cosmos.js",
+  "assets/orbit/stars.js",
+  "assets/orbit/ambient.js",
+  "assets/orbit/galaxy.js",
+  "assets/orbit/field.webp",
+  "assets/orbit/spiral.webp",
+  "assets/orbit/starlight.webp",
+  "assets/orbit/eclipse.js",
+  "assets/orbit/nebula.js",
+  "assets/orbit/three.core.min.js",
+  "assets/orbit/three.module.min.js",
+  "assets/orbit/three-LICENSE.txt",
   "assets/orbit/home.css",
   "assets/orbit/gallery.css",
   "assets/orbit/gallery.js",
   "assets/orbit/interiors.css",
   "assets/orbit/inter.woff2",
   "assets/orbit/plex.woff2",
-  "assets/engine/ignition.mp4",
-  "assets/engine/portrait.mp4",
-  "assets/engine/end-phone.webp",
-  "assets/engine/opening.webp",
-  "assets/engine/opening-phone.webp",
-  "assets/engine/poster.webp",
   "stocks.css",
   "stocks.js",
   "stocks-extra.js",
@@ -126,9 +130,9 @@ for (const file of htmlFiles) {
   record(!html.includes("WEB3FORMS_KEY"), `${label}: exposes the retired form API key`);
 
   if (file === "index.html") {
-    const opening = html.match(/<video\b[^>]*\bdata-engine\b[^>]*>/i)?.[0] || "";
-    record(/\bmuted\b/i.test(opening) && /\bplaysinline\b/i.test(opening), "Opening animation must start muted and inline");
-    record(!/\s(?:controls|autoplay|loop)\b/i.test(opening), "Opening animation must run once under page control");
+    record(html.includes('class="universe"') && html.includes("assets/orbit/cosmos.js"), "Missing interactive sky");
+    record(html.includes("assets/orbit/spiral.webp"), "Missing static galaxy fallback");
+    record(!/<video\b/i.test(html), "Homepage should open directly on the portfolio");
   }
 
   if (!isRedirect) {

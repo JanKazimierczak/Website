@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Jan Kazimierczak — Engineering Science Portfolio</title>
   <meta name="description" content="Engineering Science portfolio by Jan Kazimierczak, featuring documented work in structural analysis, mechanism design, prototyping, and engineering design.">
-  <meta name="theme-color" content="#08090b">
+  <meta name="theme-color" content="#06070c">
   <link rel="canonical" href="https://jankazimierczak.github.io/Website/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jankazimierczak.github.io/Website/">
@@ -14,24 +14,15 @@
   <meta property="og:image" content="https://jankazimierczak.github.io/Website/assets/social-preview.png">
   <meta property="og:image:alt" content="Jan Kazimierczak Engineering Science portfolio">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="assets/favicon-32.png?v=20261211" sizes="32x32" type="image/png">
-  <link rel="icon" href="jk-favicon.svg?v=20261211" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261211">
+  <link rel="icon" href="assets/favicon-32.png?v=cosmos1" sizes="32x32" type="image/png">
+  <link rel="icon" href="jk-favicon.svg?v=cosmos1" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=cosmos1">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/orbit/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <script>
-    // Only a fresh arrival or explicit reload starts the opening sequence.
-    const navigationKind = performance.getEntriesByType("navigation")[0]?.type;
-    const returningHome = navigationKind === "navigate" && document.referrer.startsWith(new URL("./", location.href).href);
-    if (!returningHome && !location.hash && navigationKind !== "back_forward" &&
-        !navigator.connection?.saveData && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-      document.documentElement.classList.add("igniting");
-      window.entranceFallback = setTimeout(() => document.documentElement.classList.remove("igniting"), 4600);
-    }
-  </script>
-  <link rel="stylesheet" href="site.css?v=20261211e">
-  <link rel="stylesheet" href="assets/orbit/home.css?v=flight2">
-  <link rel="stylesheet" href="assets/orbit/gallery.css?v=flight2">
+  <link rel="modulepreload" href="assets/orbit/three.module.min.js">
+  <link rel="stylesheet" href="site.css?v=cosmos1">
+  <link rel="stylesheet" href="assets/orbit/home.css?v=cosmos1">
+  <link rel="stylesheet" href="assets/orbit/gallery.css?v=cosmos1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -90,7 +81,7 @@
             <svg class="monogram" viewBox="0 0 64 38" aria-hidden="true" fill="currentColor">
               <path d="M19 2h11l-8 23c-2.4 7.2-6.6 10.6-15.1 10.6H0l3.2-9h4.6c2.3 0 3.8-1 4.7-3.5zM35 2h10L33.5 35.6h-10zM39 20l8.2-6 9.9 21.6H45.6z"/>
               <path fill="url(#wing)" d="M42.5 15.2 53.4 2H64L37 27z"/>
-              <defs><linearGradient id="wing" x2="1" y2="1"><stop stop-color="#ffdaab"/><stop offset="1" stop-color="#ffac89"/></linearGradient></defs>
+              <defs><linearGradient id="wing" x2="1" y2="1"><stop stop-color="#ece7ff"/><stop offset="1" stop-color="#a995ff"/></linearGradient></defs>
             </svg>
           </a>
           <ul class="nav-links">
@@ -100,11 +91,12 @@
             <li><a class="nav-contact" href="contact.html">Contact</a></li>
           </ul>
           <div class="nav-actions">
-            <button class="sound" data-sound aria-pressed="false" type="button" hidden>
+            <button type="button" class="sound" data-sound aria-pressed="false" aria-label="Enable ambient sound" hidden>
               <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-              <span data-sound-label>Sound off</span>
             </button>
-            <a class="header-cv" href="https://www.linkedin.com/in/jankazimierczak" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+            <a class="header-cv" href="assets/jan-kazimierczak-cv.pdf" target="_blank" rel="noopener noreferrer">View CV
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+            </a>
             <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" data-nav-toggle><span></span><span></span><span></span></button>
           </div>
         </nav>
@@ -119,34 +111,67 @@
 
     <main id="main-content">
       <section class="launch" aria-labelledby="intro-title">
-        <div class="engine-stage" aria-hidden="true">
-          <picture>
-            <source media="(max-aspect-ratio: 11/10)" srcset="assets/engine/end-phone.webp" type="image/webp">
-            <img class="flight" src="assets/engine/poster.webp?v=flight2" alt="" width="1920" height="1080" decoding="async" fetchpriority="high">
-          </picture>
+        <div class="cosmos" role="region" aria-label="Interactive cosmos">
+          <canvas class="sky" aria-hidden="true"></canvas>
+          <img class="distant" src="assets/orbit/spiral.webp" alt="" width="1440" height="1440" fetchpriority="high">
+          <canvas class="universe" aria-hidden="true"></canvas>
+          <div class="vignette"></div>
+          <div class="orbit-control" tabindex="-1" role="group" aria-label="Rotate scene" aria-describedby="scene-keys"></div>
+          <p class="sr-only" id="scene-keys">Drag or use the arrow keys to turn the view. Press Enter for an expanded view and zoom controls.</p>
+          <div class="floating-tools">
+            <button type="button" class="space-key" data-close aria-label="Close expanded view" title="Close (Esc)">
+              <svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg>
+            </button>
+          </div>
+          <div class="zoom-tools">
+            <button type="button" class="space-key" data-zoom="1" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+            <button type="button" class="space-key" data-zoom="-1" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+            <button type="button" class="space-key" data-reset aria-label="Reset view" title="Reset view (R)"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.8-6.6L3 8m0-6v6h6"/></svg></button>
+          </div>
+          <div class="orbit-hint" aria-hidden="true">
+            <svg viewBox="0 0 30 24"><circle cx="15" cy="12" r="9"/><path d="M5.5 13C.5 17 0 21 7 20c8-1 22-10 22-14 0-1.6-2-2.5-6-1.5M1.7 15.4 2.6 20l4.5 1"/></svg>
+            <span>Drag to rotate</span>
+          </div>
+          <div class="scene-tools">
+            <div class="scene-title" aria-live="polite" aria-atomic="true">
+              <span class="scene-count" aria-hidden="true"><span data-index>01</span><i></i>03</span>
+              <span data-name>Spiral Galaxy</span>
+            </div>
+            <div class="step-tools">
+              <button type="button" class="space-key" data-prev aria-label="Previous scene" title="Previous scene"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+              <button type="button" class="space-key" data-next aria-label="Next scene" title="Next scene"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+            </div>
+            <button type="button" class="space-key" data-expand aria-label="Expand scene" title="Expand scene">
+              <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+            </button>
+            <button type="button" class="space-key" data-pause aria-label="Pause motion" title="Pause motion">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>
+            </button>
+          </div>
         </div>
         <div class="intro">
+          <div class="overline">
+            <svg viewBox="0 0 50 24" aria-hidden="true"><path d="M10 1C11.4 9.8 11.8 10.1 20 12 11.6 13.6 11.4 14.4 10 23 8.6 14.4 8.4 13.6 0 12 8.2 10.1 8.6 9.8 10 1Z" fill="currentColor" stroke="none"/><path d="M19 12h31" stroke-width="1"/></svg>
+            Engineering portfolio
+          </div>
           <h1 id="intro-title">Jan <span>Kazimierczak<span class="full-stop">.</span></span></h1>
           <p>Engineering Science student at the University of Toronto, focused on aerospace.</p>
           <div class="intro-links">
             <a class="button" href="#selected-work">Explore projects
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
             </a>
-            <a class="button-secondary" href="assets/jan-kazimierczak-cv.pdf" target="_blank" rel="noopener noreferrer">View CV <span class="sr-only">(PDF, opens in a new tab)</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13" /></svg>
+            <a class="button-secondary" href="contact.html">Get in touch
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
             </a>
           </div>
         </div>
-        <div class="hero-bottom">
-          <a href="#selected-work" class="scroll-cue"><span aria-hidden="true"><i></i></span>Scroll to explore</a>
-        </div>
-        <div class="ignition" aria-hidden="true" inert>
-          <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback data-engine data-ignition="2.8" data-surge="5.3">
-            <source media="(max-aspect-ratio: 11/10)" src="assets/engine/portrait.mp4?v=flight2" type="video/mp4">
-            <source src="assets/engine/ignition.mp4?v=flight2" type="video/mp4">
-          </video>
-        </div>
+        <a href="#selected-work" class="scroll-cue">
+          <svg viewBox="0 0 22 32" aria-hidden="true"><rect x="2" y="2" width="18" height="28" rx="9"/><path d="M11 8v5"/></svg>
+          Scroll to explore
+        </a>
       </section>
+      <dialog id="viewer" aria-label="Explore the cosmos"></dialog>
       <div class="container">
         <section id="selected-work" class="selected-work" aria-labelledby="selected-work-title">
           <div class="chapter-heading" data-reveal>
@@ -288,6 +313,7 @@
 
       </div>
       <section class="outro" aria-labelledby="outro-title">
+        <div class="orbits" aria-hidden="true"><i></i><i></i><i></i></div>
         <div data-reveal-group>
           <h2 id="outro-title">Let’s talk<span>.</span></h2>
           <p>For research, student opportunities, or a conversation about engineering.</p>
@@ -319,8 +345,7 @@
     </footer>
   </div>
   <script src="site.js?v=20261001"></script>
-  <script type="module" src="assets/orbit/launch.js?v=flight2"></script>
-  <script type="module" src="assets/orbit/sound.js?v=flight2"></script>
-  <script type="module" src="assets/orbit/gallery.js?v=flight2"></script>
+  <script type="module" src="assets/orbit/cosmos.js?v=cosmos1"></script>
+  <script type="module" src="assets/orbit/gallery.js?v=cosmos1"></script>
 </body>
 </html>

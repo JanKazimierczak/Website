@@ -1,7 +1,8 @@
-Engine ignition
-
-The homepage features an original 3D animation of engine ignition.
-The optional stereo soundtrack is synthesized in the browser using Web Audio.
+Cosmos
+The galaxy, black hole, nebula and stars are original artistic interpretations.
+The interactive scenes use Three.js r180, copyright 2010–2025 Three.js authors.
+See three-LICENSE.txt for the MIT license.
+The ambient soundtrack is synthesized with Web Audio.
 
 Inter and IBM Plex Mono
 https://rsms.me/inter/
